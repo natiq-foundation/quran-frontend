@@ -1,0 +1,44 @@
+
+.natiq-loading-container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    background: transparent;
+}
+
+.natiq-loading {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.natiq-loading-ring {
+    position: absolute;
+    inset: 0;
+    border: 3px solid;
+    border-radius: 50%;
+    animation: natiq-spin 1s linear infinite;
+}
+
+.natiq-loading-inner {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 25px;
+}
+
+@keyframes natiq-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

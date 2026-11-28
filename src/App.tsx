@@ -1,33 +1,23 @@
-import { ThemeProvider } from "@/components/ui/theme-provider"
-import Router from "./router"
+import { OptionsProvider, useOptions } from "./context/optionsContext";
+import { ThemeProvider } from "@yakad/ui";
+import Router from "./router";
 
-import InstallPrompt from "@/components/features/installPrompt/InstallPrompt"
-import IOSGuide from "@/routes/launcher/IOSGuide"
-import OnlineStatus from "@/components/modules/status/OnlineStatus"
+function AppContent() {
+    const [options] = useOptions();
 
-import { LanguageSync } from "@/components/features//languageSync/LanguageSync"
-
-import {
-  SettingsProvider,
-} from "./context/settingsContext"
-
-export default function App() {
-  return (
-    <SettingsProvider>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-        <LanguageSync />
-
-        <div className="bg-background text-foreground">
-          <OnlineStatus />
-          <Router />
-
-          {/* PWA prompts */}
-          <IOSGuide />
-          <InstallPrompt />
-
-          {/* Network bar */}
-        </div>
-      </ThemeProvider>
-    </SettingsProvider>
-  )
+    return (
+        <ThemeProvider defaultTheme={options.themeMode ?? "system"}>
+            <Router />
+        </ThemeProvider>
+    );
 }
+
+function App() {
+    return (
+        <OptionsProvider>
+            <AppContent />
+        </OptionsProvider>
+    );
+}
+
+export default App;
