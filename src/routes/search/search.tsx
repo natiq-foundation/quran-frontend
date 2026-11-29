@@ -70,7 +70,7 @@ function Search() {
             const response = await surahsList({
                 query: {
                     rasm_ol_mushaf: "u",
-                    limit: 114,
+                    limit: 200,
                 },
             });
 

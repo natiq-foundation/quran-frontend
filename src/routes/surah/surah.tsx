@@ -138,6 +138,7 @@ function SurahPage() {
                 const response = await ayahsList({
                     query: {
                         surah_id: id,
+                        limit: 400,
                     },
                 });
 
