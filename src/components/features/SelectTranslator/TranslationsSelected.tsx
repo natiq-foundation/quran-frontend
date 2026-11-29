@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -40,7 +39,7 @@ function TranslationsSelected() {
 
                 const response = await translationsList({
                     query: {
-                        rasm_ol_mushaf: "hafs",
+                        rasm_ol_mushaf: "u",
                     },
                 });
 
