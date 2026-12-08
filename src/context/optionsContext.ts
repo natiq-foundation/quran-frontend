@@ -8,12 +8,11 @@ export interface Options {
     selectedLanguage?: string;
 }
 
-const defaultOptions: Options = {
-    themeMode: "system",
+const defaultOptions = {
     translation: "",
     showTranslation: true,
     languageIsRtl: false,
-};
+} as Options;
 
 export const [OptionsProvider, useOptions] =
     createLocalStorageContext<Options>(
