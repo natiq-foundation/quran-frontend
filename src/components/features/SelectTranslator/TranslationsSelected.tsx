@@ -40,6 +40,7 @@ function TranslationsSelected() {
                 const response = await translationsList({
                     query: {
                         rasm_ol_mushaf: "u",
+                        limit: 1000,
                     },
                 });
 

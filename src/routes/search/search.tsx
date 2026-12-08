@@ -5,7 +5,7 @@ import { Card, P, Container, Span, Hr, Footer, AppBar, Button, useTheme } from "
 import { Material } from "@yakad/symbols";
 
 import SearchBar from "@/components/features/Search bar/Searchـbar";
-import Loading from "@/components/features/Loading/Loading";
+import Loading from "@/components/ui/Loading/Loading";
 import logo from "@/assets/icons/logoicon.svg";
 
 client.setConfig({
@@ -237,8 +237,7 @@ function Search() {
                             const translation = surahItem.names?.[0]?.translation || "";
 
                             return (
-                                <Link key={surahItem.id} to={`/surah/${surahItem.id}`} className="surah-card-link">
-                                    <Card className="surah-card" style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "12px", width: "100%", minHeight: "78px", boxSizing: "border-box", border: `1px solid ${colors.border}`, borderRadius: "12px", background: colors.surface, padding: "11px 14px", color: colors.text }}>
+                                <Link key={surahItem.id} to={`/surah/u${surahItem.number}`} state={{ surah: surahItem }} className="surah-card-link">                                    <Card className="surah-card" style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "12px", width: "100%", minHeight: "78px", boxSizing: "border-box", border: `1px solid ${colors.border}`, borderRadius: "12px", background: colors.surface, padding: "11px 14px", color: colors.text }}>
                                         <div style={{ display: "flex", width: "40px", height: "40px", flexShrink: 0, alignItems: "center", justifyContent: "center", border: `1px solid ${colors.border}`, borderRadius: "10px", background: isDark ? "#211F1A" : "#EEE7D9", color: colors.gold, fontSize: "14px", fontWeight: 600 }}>
                                             {surahItem.number}
                                         </div>
