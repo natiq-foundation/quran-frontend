@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
     client,
     ayahsList,
@@ -9,7 +9,7 @@ import {
     type Surah,
 } from "@ntq/sdk";
 import { Material } from "@yakad/symbols";
-import { P, Span, Button, H2, useTheme, H6, Hr } from "@yakad/ui";
+import { P, Span, Button, H2, useTheme, H6 } from "@yakad/ui";
 import { Link, useParams, useLocation } from "react-router-dom";
 import { useOptions } from "@/context/optionsContext";
 import AyahBox, { type ReadingSize } from "./ayah";
@@ -57,7 +57,7 @@ function AyahTranslationDisplay({
     const isBismillah = variant === "bismillah";
 
     return (
-        <div dir={isRtl ? "rtl" : "ltr"} style={{ marginTop: isBismillah ? "18px" : "0", padding: isBismillah ? "12px 16px" : "14px 16px", background: isBismillah ? "transparent" : background, borderRadius: "0", borderRight: !isBismillah && isRtl ? `2px solid ${accentColor}` : "none", borderLeft: !isBismillah && !isRtl ? `2px solid ${accentColor}` : "none", color, fontSize: currentStyle.fontSize, lineHeight: currentStyle.lineHeight, fontWeight: 400, textAlign: isBismillah ? "center" : "justify", textWrap: "pretty", wordBreak: "normal", overflowWrap: "normal", letterSpacing: isRtl ? "0" : "0.1px", transition: "font-size 0.2s ease" }}>
+        <div dir={isRtl ? "rtl" : "ltr"} style={{ marginTop: isBismillah ? "18px" : "0", padding: isBismillah ? "12px 16px" : "14px 16px", background: isBismillah ? "transparent" : background, borderRadius: "0", borderRight: !isBismillah && isRtl ? `2px solid ${accentColor}` : "none", borderLeft: !isBismillah && !isRtl ? `2px solid ${accentColor}` : "none", color, fontSize: currentStyle.fontSize, lineHeight: currentStyle.lineHeight, fontWeight: 400, textAlign: isBismillah ? "center" : "justify", wordBreak: "normal", overflowWrap: "break-word", letterSpacing: isRtl ? "0" : "0.1px", transition: "font-size 0.2s ease" }}>
             {text}
         </div>
     );
@@ -163,6 +163,10 @@ function SurahPage() {
     const [textTranslation, setTextTranslation] = useState<AyahTranslation[]>([]);
     const [loadingTranslation, setLoadingTranslation] = useState(false);
     const [translationError, setTranslationError] = useState("");
+
+    const [loadedTranslationKey, setLoadedTranslationKey] = useState<string | null>(null);
+    const activeTranslationKey = useRef<string | null>(null);
+    const requestedTranslationKey = useRef<string | null>(null);
 
     const [showSurahInfo, setShowSurahInfo] = useState(false);
     const [showScrollTop, setShowScrollTop] = useState(false);
@@ -409,20 +413,31 @@ function SurahPage() {
     }, [loadingAyah]);
 
     useEffect(() => {
-        let cancelled = false;
+        const key = currentSurahId && options.translation
+            ? `${currentSurahId}:${options.translation}`
+            : null;
+
+        activeTranslationKey.current = key;
+
+        if (!key) {
+            setLoadingTranslation(false);
+            setTranslationError("");
+            setTextTranslation([]);
+            return;
+        }
+
+        if (!showTranslation) return;
+
+        if (loadedTranslationKey === key) {
+            setLoadingTranslation(false);
+            return;
+        }
+
+        if (requestedTranslationKey.current === key) return;
+
+        requestedTranslationKey.current = key;
 
         async function getTranslation() {
-            if (
-                !currentSurahId ||
-                !options.translation ||
-                !showTranslation
-            ) {
-                setTextTranslation([]);
-                setTranslationError("");
-                setLoadingTranslation(false);
-                return;
-            }
-
             try {
                 setTextTranslation([]);
                 setTranslationError("");
@@ -431,13 +446,13 @@ function SurahPage() {
                 const allTranslations: AyahTranslation[] = [];
                 let offset = 0;
 
-                while (!cancelled) {
+                while (true) {
                     const response = await translationsAyahsList({
                         path: {
-                            id: options.translation,
+                            id: String(options.translation),
                         },
                         query: {
-                            surah_id: currentSurahId,
+                            surah_id: currentSurahId!,
                             limit: PAGE_SIZE,
                             offset,
                             ordering: "asc",
@@ -461,11 +476,12 @@ function SurahPage() {
                     offset += page.length;
                 }
 
-                if (!cancelled) {
+                if (activeTranslationKey.current === key) {
                     setTextTranslation(allTranslations);
+                    setLoadedTranslationKey(key);
                 }
             } catch (error: unknown) {
-                if (!cancelled) {
+                if (activeTranslationKey.current === key) {
                     setTranslationError(
                         error instanceof Error
                             ? error.message
@@ -473,18 +489,18 @@ function SurahPage() {
                     );
                 }
             } finally {
-                if (!cancelled) {
+                if (requestedTranslationKey.current === key) {
+                    requestedTranslationKey.current = null;
+                }
+
+                if (activeTranslationKey.current === key) {
                     setLoadingTranslation(false);
                 }
             }
         }
 
         getTranslation();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [currentSurahId, options.translation, showTranslation]);
+    }, [currentSurahId, options.translation, showTranslation, loadedTranslationKey]);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -531,7 +547,7 @@ function SurahPage() {
 
     return (
         <main style={{ minHeight: "100vh", width: "100%", boxSizing: "border-box", padding: "24px 18px 80px", color: colors.text, background: `radial-gradient(ellipse at 50% 0%, rgba(197, 166, 107, 0.075), transparent 42%), ${colors.background}` }}>
-            <div style={{ width: "100%", maxWidth: "820px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "30px", textAlign: "justify", lineHeight: 2.2 }}>
+            <div style={{ width: "100%", maxWidth: "820px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "30px" }}>
                 <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", paddingBottom: "16px", borderBottom: `1px solid ${colors.border}` }}>
                     <Link to="/search" style={{ display: "inline-flex", alignItems: "center", gap: "9px", color: colors.muted, textDecoration: "none", fontSize: "13px" }}>
                         <Material icon="arrow_back" />
@@ -658,12 +674,12 @@ function SurahPage() {
 
                                 return (
                                     <article key={item.id} id={`ayah-${item.number}`} style={{ padding: readingSize === "small" ? "20px 6px" : readingSize === "medium" ? "30px 6px" : "40px 6px", borderBottom: `1px solid ${colors.border}`, scrollMarginTop: "30px", transition: "padding 0.2s ease" }}>
-                                        <div className="ayah-theme" style={{ textAlign: "justify", textWrap: "pretty", lineHeight: 2.2 }}>
+                                        <div className="ayah-theme">
                                             <AyahBox data={item} isLastRead={isLastRead} onClick={() => handleAyahClick(item.number)} readingSize={readingSize} />
                                         </div>
 
                                         {showTranslation && (
-                                            <div style={{ marginTop: readingSize === "small" ? "12px" : readingSize === "medium" ? "18px" : "24px" }}>
+                                            <div style={{ marginTop: readingSize === "small" ? "12px" : readingSize === "medium" ? "18px" : "24px", textAlign: "justify" }}>
                                                 {loadingTranslation ? (
                                                     <TranslationSkeleton isRtl={options.languageIsRtl} />
                                                 ) : !translationError ? (
@@ -680,19 +696,22 @@ function SurahPage() {
                                     No ayahs found.
                                 </div>
                             )}
+
+                            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "14px", margin: "35px auto 10px", padding: "18px 0", width: "100%" }}>
+                                <div style={{ flex: 1, maxWidth: "100px", height: "1px", background: `linear-gradient(90deg, transparent, ${colors.gold})` }} />
+                                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "7px" }}>
+                                    <H6 variant="span" style={{ margin: 0, padding: 0, color: colors.goldLight, fontSize: "11px", fontWeight: 700, letterSpacing: "2px" }}>END OF SURAH</H6>
+                                </div>
+                                <div style={{ flex: 1, maxWidth: "100px", height: "1px", background: `linear-gradient(90deg, ${colors.gold}, transparent)` }} />
+                            </div>
+
+                            <Button type="button" className="surah-scroll-top" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} style={{ color: "#C5A66B", position: "fixed", left: "50%", bottom: "24px", zIndex: 9999, transform: showScrollTop ? "translate(-50%, 0)" : "translate(-50%, 30px)", opacity: showScrollTop ? 1 : 0, visibility: showScrollTop ? "visible" : "hidden", pointerEvents: showScrollTop ? "auto" : "none", transition: "opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease" }}>
+                                <Material icon="arrow_circle_up" size="extraLarge" />
+                            </Button>
                         </section>
                     </>
                 )}
-                <Hr style={{ width: "50px", height: "1px", border: "none", borderTop: "1px solid #C5A66B", margin: "0 auto -12px" }} />
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", lineHeight: 1 }}>
-                    <H6 variant="span" style={{ margin: 0, padding: 0 }}>END OF SURAH</H6>
-                </div>
-                <Hr style={{ width: "50px", height: "1px", border: "none", borderTop: "1px solid #C5A66B", margin: "-12px auto 0" }} />
             </div>
-
-            <Button type="button" className="surah-scroll-top" aria-label="Back to top" title="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} style={{ color: "#C5A66B", position: "fixed", left: "50%", bottom: "24px", zIndex: 9999, transform: showScrollTop ? "translate(-50%, 0)" : "translate(-50%, 30px)", opacity: showScrollTop ? 1 : 0, visibility: showScrollTop ? "visible" : "hidden", pointerEvents: showScrollTop ? "auto" : "none", transition: "opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease" }}>
-                <Material icon="arrow_circle_up" size="extraLarge" />
-            </Button>
         </main>
     );
 }
