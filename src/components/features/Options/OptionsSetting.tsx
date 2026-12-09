@@ -1,3 +1,4 @@
+
 import { useState, type ChangeEvent } from "react";
 import { Button, H2, Label, Input, useTheme, P, Span } from "@yakad/ui";
 import { Material } from "@yakad/symbols";
@@ -12,12 +13,11 @@ type OptionsSettingProps = {
 };
 
 type ThemeMode = "light" | "dark" | "system";
+type AccordionType = "appearance" | "translation" | "readingLayout" | null;
 
 function OptionsSetting({ readingSize, onReadingSizeChange }: OptionsSettingProps) {
     const [isOpen, setIsOpen] = useState(false);
-    const [openAppearance, setOpenAppearance] = useState(false);
-    const [openTranslation, setOpenTranslation] = useState(false);
-    const [openReadingLayout, setOpenReadingLayout] = useState(false);
+    const [openAccordion, setOpenAccordion] = useState<AccordionType>(null);
 
     const [options, setOptions] = useOptions();
     const { setTheme, resolvedTheme } = useTheme();
@@ -49,6 +49,10 @@ function OptionsSetting({ readingSize, onReadingSizeChange }: OptionsSettingProp
         return <Material icon={isExpanded ? "keyboard_arrow_up" : "keyboard_arrow_down"} />;
     }
 
+    function toggleAccordion(name: Exclude<AccordionType, null>) {
+        setOpenAccordion(previous => previous === name ? null : name);
+    }
+
     return (
         <>
             <Button type="button" onClick={() => setIsOpen(true)} aria-label="Open settings" style={{ width: "42px", height: "42px", padding: 0, display: "flex", alignItems: "center", justifyContent: "center", background: colors.surface, color: colors.gold, border: `1px solid ${colors.border}`, borderRadius: "10px" }}>
@@ -70,7 +74,7 @@ function OptionsSetting({ readingSize, onReadingSizeChange }: OptionsSettingProp
                     </div>
 
                     <div style={{ ...sectionStyle, marginTop: "16px" }}>
-                        <Button type="button" onClick={() => setOpenTranslation((previous) => !previous)} aria-expanded={openTranslation} style={accordionHeaderStyle}>
+                        <Button type="button" onClick={() => toggleAccordion("translation")} aria-expanded={openAccordion === "translation"} style={accordionHeaderStyle}>
                             <div>
                                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                                     <Material icon="menu_book" />
@@ -78,10 +82,10 @@ function OptionsSetting({ readingSize, onReadingSizeChange }: OptionsSettingProp
                                 </div>
                                 <Span style={{ display: "block", marginTop: "5px", marginLeft: "29px", fontSize: "11px", color: colors.muted }}>Manage Quran translations</Span>
                             </div>
-                            <Span style={{ color: colors.gold }}>{renderAccordionIcon(openTranslation)}</Span>
+                            <Span style={{ color: colors.gold }}>{renderAccordionIcon(openAccordion === "translation")}</Span>
                         </Button>
 
-                        <div style={{ ...accordionContentStyle, display: openTranslation ? "block" : "none" }}>
+                        <div style={{ ...accordionContentStyle, display: openAccordion === "translation" ? "block" : "none" }}>
                             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", padding: "12px", marginBottom: "16px", borderRadius: "9px", background: colors.section, border: `1px solid ${colors.border}` }}>
                                 <div>
                                     <P style={{ margin: 0, color: colors.text, fontSize: "13px", fontWeight: 600 }}>Show Translation</P>
@@ -94,7 +98,7 @@ function OptionsSetting({ readingSize, onReadingSizeChange }: OptionsSettingProp
                     </div>
 
                     <div style={{ ...sectionStyle, marginTop: "22px" }}>
-                        <Button type="button" onClick={() => setOpenReadingLayout((previous) => !previous)} aria-expanded={openReadingLayout} style={accordionHeaderStyle}>
+                        <Button type="button" onClick={() => toggleAccordion("readingLayout")} aria-expanded={openAccordion === "readingLayout"} style={accordionHeaderStyle}>
                             <div>
                                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                                     <Material icon="format_size" />
@@ -102,10 +106,10 @@ function OptionsSetting({ readingSize, onReadingSizeChange }: OptionsSettingProp
                                 </div>
                                 <Span style={{ display: "block", marginTop: "5px", marginLeft: "29px", fontSize: "11px", color: colors.muted }}>Adjust text size</Span>
                             </div>
-                            <Span style={{ color: colors.gold }}>{renderAccordionIcon(openReadingLayout)}</Span>
+                            <Span style={{ color: colors.gold }}>{renderAccordionIcon(openAccordion === "readingLayout")}</Span>
                         </Button>
 
-                        {openReadingLayout && (
+                        {openAccordion === "readingLayout" && (
                             <div style={accordionContentStyle}>
                                 <Label style={{ color: colors.muted }}>Text Size</Label>
                                 <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px", marginTop: "12px" }}>
@@ -125,7 +129,7 @@ function OptionsSetting({ readingSize, onReadingSizeChange }: OptionsSettingProp
                     </div>
 
                     <div style={{ ...sectionStyle, marginTop: "22px" }}>
-                        <Button type="button" onClick={() => setOpenAppearance((previous) => !previous)} aria-expanded={openAppearance} style={accordionHeaderStyle}>
+                        <Button type="button" onClick={() => toggleAccordion("appearance")} aria-expanded={openAccordion === "appearance"} style={accordionHeaderStyle}>
                             <div>
                                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                                     <Material icon="brightness_6" />
@@ -133,10 +137,10 @@ function OptionsSetting({ readingSize, onReadingSizeChange }: OptionsSettingProp
                                 </div>
                                 <Span style={{ display: "block", marginTop: "5px", marginLeft: "29px", fontSize: "11px", color: colors.muted }}>Choose your theme</Span>
                             </div>
-                            <Span style={{ color: colors.gold }}>{renderAccordionIcon(openAppearance)}</Span>
+                            <Span style={{ color: colors.gold }}>{renderAccordionIcon(openAccordion === "appearance")}</Span>
                         </Button>
 
-                        {openAppearance && (
+                        {openAccordion === "appearance" && (
                             <div style={accordionContentStyle}>
                                 <Label style={{ color: colors.muted }}>Theme Mode</Label>
                                 <select value={options.themeMode} onChange={(event) => handleThemeChange(event.target.value as ThemeMode)} style={{ width: "100%", marginTop: "9px", padding: "11px", borderRadius: "8px", background: colors.section, color: colors.text, border: `1px solid ${colors.border}`, outline: "none", cursor: "pointer", colorScheme: isDark ? "dark" : "light" }}>

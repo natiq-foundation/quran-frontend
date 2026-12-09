@@ -233,7 +233,6 @@ function Search() {
                         {filteredSurahs.map((surahItem) => {
                             const arabicName = surahItem.names?.[0]?.name || "";
                             const transliteration = surahItem.names?.[0]?.transliteration || "";
-                            const pronunciation = surahItem.names?.[0]?.pronunciation || "";
                             const translation = surahItem.names?.[0]?.translation || "";
 
                             return (
@@ -242,7 +241,7 @@ function Search() {
                                             {surahItem.number}
                                         </div>
 
-                                        <div title={pronunciation} style={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-start", gap: "5px", flex: 1, minWidth: 0 }}>
+                                        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "flex-start", gap: "5px", flex: 1, minWidth: 0 }}>
                                             <Span variant="span" style={{ fontFamily: "Lora, serif", fontWeight: 600, color: colors.text, direction: "ltr", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>
                                                 {transliteration}
                                             </Span>
