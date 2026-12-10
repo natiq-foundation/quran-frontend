@@ -21,7 +21,7 @@ export default function AyahBox({ data, isLastRead = false, onClick, readingSize
 
     return (
         <div dir="rtl" onClick={onClick} style={{ textAlign: "justify", color: colors.text, borderRadius: "10px", background: isLastRead ? colors.selectedBackground : "transparent", padding: "0", transition: "background 0.2s ease", cursor: onClick ? "pointer" : "default", overflowWrap: "break-word" }}>
-            <bdi dir="rtl" style={{ display: "inline", fontSize: currentStyle.fontSize, fontFamily: "Hafs, serif", lineHeight: currentStyle.lineHeight }}>
+            <bdi dir="rtl" lang="ar" style={{ display: "inline", fontSize: currentStyle.fontSize, fontFamily: "Hafs, serif", lineHeight: currentStyle.lineHeight }}>
                 {data.text}
             </bdi>
             {" "}

@@ -2,17 +2,19 @@ import { createLocalStorageContext } from "@yakad/lib";
 
 export interface Options {
     themeMode: "system" | "dark" | "light";
-    translation?: string;
+    translation: string;
     showTranslation: boolean;
-    languageIsRtl?: boolean;
-    selectedLanguage?: string;
+    languageIsRtl: boolean;
+    selectedLanguage: string;
 }
 
-const defaultOptions = {
+const defaultOptions: Options = {
+    themeMode: "system",
     translation: "",
     showTranslation: true,
     languageIsRtl: false,
-} as Options;
+    selectedLanguage: "en",
+};
 
 export const [OptionsProvider, useOptions] =
     createLocalStorageContext<Options>(
