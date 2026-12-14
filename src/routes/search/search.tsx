@@ -455,9 +455,10 @@ function Search() {
                         No surahs found.
                     </P>
                 )}
-
-                <FooterSearch borderColor={colors.border} />
-
+                
+                <div style={{ marginTop: "48px", width: "100%" }}>
+                    <FooterSearch borderColor={colors.border} />
+                </div>
             </Container>
         </div>
     );
