@@ -11,6 +11,7 @@ import logo from "@/assets/icons/logoicon.svg";
 client.setConfig({ baseURL: import.meta.env.VITE_API_BASE_URL });
 
 const LAST_READ_KEY = "natiq-last-read";
+const SITE_URL = "https://quran.natiq.net";
 
 type LastRead = {
     surahId: string;
@@ -79,10 +80,12 @@ function Search() {
     }, [getSurahs]);
 
     useEffect(() => {
-        const origin = window.location.origin;
-        const canonicalUrl = `${origin}${window.location.pathname.replace(/\/+$/, "") || "/"}`;
-        const siteName = "Natiq";
-        const title = "The Holy Quran Online | Read All 114 Surahs & Translations | Natiq";
+        const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
+        const canonicalUrl = `${SITE_URL}${pathname === "/" ? "" : pathname}`;
+        const logoUrl = new URL(logo, SITE_URL).href;
+
+        const siteName = "Natiq Quran";
+        const title = "Natiq Quran";
         const description = "Read the Holy Quran online with all 114 Surahs, authentic Arabic Quran text, and translations. Explore Quranic verses, discover Surah meanings, and enjoy a simple and accessible Quran reading experience with Natiq.";
 
         const setMeta = (attribute: "name" | "property", key: string, content: string) => {
@@ -101,12 +104,14 @@ function Search() {
         setMeta("name", "description", description);
         setMeta("name", "robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
         setMeta("name", "googlebot", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+
         setMeta("property", "og:type", "website");
         setMeta("property", "og:site_name", siteName);
         setMeta("property", "og:title", title);
         setMeta("property", "og:description", description);
         setMeta("property", "og:url", canonicalUrl);
         setMeta("property", "og:locale", "en_US");
+
         setMeta("name", "twitter:card", "summary");
         setMeta("name", "twitter:title", title);
         setMeta("name", "twitter:description", description);
@@ -119,25 +124,33 @@ function Search() {
         }
         canonical.href = canonicalUrl;
 
+        const sortedSurahs = [...surahs].sort((a, b) => a.number - b.number);
+
         const schema = {
             "@context": "https://schema.org",
             "@graph": [
                 {
                     "@type": "Organization",
-                    "@id": `${origin}/#organization`,
+                    "@id": `${SITE_URL}/#organization`,
                     name: "Natiq",
-                    alternateName: "Natiq Foundation",
-                    url: origin,
-                    logo: { "@type": "ImageObject", url: new URL(logo, origin).href },
+                    url: SITE_URL,
+                    logo: {
+                        "@type": "ImageObject",
+                        "@id": `${SITE_URL}/#logo`,
+                        url: logoUrl,
+                        contentUrl: logoUrl
+                    }
                 },
                 {
                     "@type": "WebSite",
-                    "@id": `${origin}/#website`,
-                    name: "Natiq",
-                    alternateName: "Natiq Foundation",
-                    url: origin,
+                    "@id": `${SITE_URL}/#website`,
+                    name: "Natiq Quran",
+                    alternateName: "Natiq",
+                    url: SITE_URL,
                     inLanguage: "en",
-                    publisher: { "@id": `${origin}/#organization` },
+                    publisher: {
+                        "@id": `${SITE_URL}/#organization`
+                    }
                 },
                 {
                     "@type": "CollectionPage",
@@ -146,22 +159,29 @@ function Search() {
                     name: title,
                     description,
                     inLanguage: "en",
-                    isPartOf: { "@id": `${origin}/#website` },
-                    about: { "@type": "Thing", name: "The Holy Quran", alternateName: "Quran, Koran" },
+                    isPartOf: {
+                        "@id": `${SITE_URL}/#website`
+                    },
+                    about: {
+                        "@type": "Thing",
+                        name: "The Holy Quran",
+                        alternateName: ["Quran", "Koran"]
+                    },
                     mainEntity: {
                         "@type": "ItemList",
+                        "@id": `${canonicalUrl}#surahs`,
                         name: "All 114 Surahs of the Holy Quran",
-                        numberOfItems: surahs.length,
+                        numberOfItems: sortedSurahs.length,
                         itemListOrder: "https://schema.org/ItemListOrderAscending",
-                        itemListElement: surahs.map((surah, index) => ({
+                        itemListElement: sortedSurahs.map((surah, index) => ({
                             "@type": "ListItem",
                             position: index + 1,
                             name: surah.names?.[0]?.transliteration || `Surah ${surah.number}`,
-                            url: `${origin}/surah/u${surah.number}`,
-                        })),
-                    },
-                },
-            ],
+                            url: `${SITE_URL}/surah/u${surah.number}`
+                        }))
+                    }
+                }
+            ]
         };
 
         let schemaScript = document.head.querySelector<HTMLScriptElement>("#homepage-schema");
@@ -171,7 +191,9 @@ function Search() {
             schemaScript.type = "application/ld+json";
             document.head.appendChild(schemaScript);
         }
+
         schemaScript.textContent = JSON.stringify(schema);
+
     }, [surahs]);
 
     const handleSearchResult = (result: Surah[]) => setFilteredSurahs(result);
@@ -197,21 +219,9 @@ function Search() {
 
     return (
         <div style={{ ...pageBackground, color: colors.text }}>
-            <style>{`
-                .surah-card-link { display: block; text-decoration: none; outline: none; }
-                .surah-card { transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; }
-                .surah-card-link:hover .surah-card { transform: translateY(-3px); border-color: ${colors.gold}; background: ${isDark ? "#1D1B17" : "#F1EBDD"}; box-shadow: 0 7px 22px rgba(0, 0, 0, 0.12); }
-                .surah-card-link:focus-visible .surah-card { outline: 2px solid ${colors.gold}; outline-offset: 3px; }
-                .footer-link { color: ${colors.mutedDark}; text-decoration: none; transition: color 0.2s ease; }
-                .footer-link:hover { color: ${colors.goldLight}; }
-                @media (max-width: 480px) {
-                    .search-footer { flex-direction: column; gap: 18px; align-items: center !important; }
-                    .footer-links { gap: 18px !important; flex-wrap: wrap; justify-content: center; }
-                }
-            `}</style>
+            <style>{`.surah-card-link { display: block; text-decoration: none; outline: none; }.surah-card { transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease; }.surah-card-link:hover .surah-card { transform: translateY(-3px); border-color: ${colors.gold}; background: ${isDark ? "#1D1B17" : "#F1EBDD"}; box-shadow: 0 7px 22px rgba(0, 0, 0, 0.12); }.surah-card-link:focus-visible .surah-card { outline: 2px solid ${colors.gold}; outline-offset: 3px; }.footer-link { color: ${colors.mutedDark}; text-decoration: none; transition: color 0.2s ease; }.footer-link:hover { color: ${colors.goldLight}; }@media (max-width: 480px) {.search-footer { flex-direction: column; gap: 18px; align-items: center !important; }.footer-links { gap: 18px !important; flex-wrap: wrap; justify-content: center; }}`}</style>
 
             <Container maxWidth="900px" style={{ minHeight: "100vh", padding: "20px", boxSizing: "border-box", background: "transparent" }}>
-                {/* Header */}
                 <div style={{ marginBottom: "38px" }}>
                     <AppBar>
                         <div style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "row", direction: "ltr", alignItems: "center", justifyContent: "center", gap: "10px", width: "max-content" }}>
@@ -279,6 +289,7 @@ function Search() {
                 ) : (
                     <P variant="body4" style={{ padding: "40px 12px", textAlign: "center", color: colors.muted }}>No surahs found.</P>
                 )}
+
                 <Footer className="search-footer" style={{ display: "flex", flexDirection: "row", direction: "ltr", alignItems: "center", justifyContent: "space-between", width: "100%", marginTop: "40px", padding: "22px 0", borderTop: `1px solid ${colors.border}`, boxSizing: "border-box" }}>
                     <Link to="/privacy-policy" className="footer-link" style={{ fontSize: "13px" }}>Privacy Policy</Link>
                     <div className="footer-links" style={{ display: "flex", flexDirection: "row", direction: "ltr", alignItems: "center", gap: "24px" }}>
