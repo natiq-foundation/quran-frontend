@@ -1,0 +1,55 @@
+.bookmark-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: #80602D;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.bookmark-button:hover {
+    background: rgba(197, 166, 107, 0.12);
+    border-color: rgba(197, 166, 107, 0.25);
+}
+
+.bookmark-button:active {
+    transform: scale(0.92);
+}
+
+.bookmark-button.active {
+    color: #C5A66B;
+    background: rgba(197, 166, 107, 0.12);
+}
+
+.bookmark-button:focus-visible {
+    outline: 2px solid #C5A66B;
+    outline-offset: 3px;
+}
+
+.dark .bookmark-button {
+    color: #E2CC9B;
+}
+
+.dark .bookmark-button:hover {
+    background: rgba(197, 166, 107, 0.12);
+    border-color: rgba(197, 166, 107, 0.3);
+}
+
+.dark .bookmark-button.active {
+    color: #E2CC9B;
+    background: rgba(197, 166, 107, 0.16);
+}
+
+@media (max-width: 480px) {
+    .bookmark-button {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+    }
+}
