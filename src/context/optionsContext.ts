@@ -1,11 +1,22 @@
 import { createLocalStorageContext } from "@yakad/lib";
 
+export interface BookmarkItem {
+    ayahId: string;
+    surahId: string;
+    surahNumber: number;
+    surahName: string;
+    ayahNumber: number;
+    ayahText: string;
+    createdAt: number;
+}
+
 export interface Options {
     themeMode: "system" | "dark" | "light";
     translation: string;
     showTranslation: boolean;
     languageIsRtl: boolean;
     selectedLanguage: string;
+    bookmarks: BookmarkItem[];
 }
 
 const defaultOptions: Options = {
@@ -14,6 +25,7 @@ const defaultOptions: Options = {
     showTranslation: true,
     languageIsRtl: false,
     selectedLanguage: "en",
+    bookmarks: [],
 };
 
 export const [OptionsProvider, useOptions] =
