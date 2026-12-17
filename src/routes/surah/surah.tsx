@@ -119,18 +119,7 @@ function SurahPage() {
     const { resolvedTheme } = useTheme();
     const isDark = resolvedTheme === "dark";
 
-    const colors = {
-        background: isDark ? "#101010" : "#F7F5F0",
-        surface: isDark ? "#181818" : "#FFFFFF",
-        surfaceLight: isDark ? "#211F1A" : "#EEE7D9",
-        border: isDark ? "#332D22" : "#E3D9C5",
-        gold: "#C5A66B",
-        goldLight: isDark ? "#E2CC9B" : "#80602D",
-        text: isDark ? "#F4EFE4" : "#29251E",
-        muted: isDark ? "#D0C7B8" : "#625B50",
-        mutedDark: isDark ? "#B8B0A0" : "#70685D",
-        danger: isDark ? "#E69A91" : "#B42318",
-    };
+    const colors = { background: isDark ? "#101010" : "#F7F5F0", surface: isDark ? "#181818" : "#FFFFFF", surfaceLight: isDark ? "#211F1A" : "#EEE7D9", border: isDark ? "#332D22" : "#E3D9C5", gold: "#C5A66B", goldLight: isDark ? "#E2CC9B" : "#80602D", text: isDark ? "#F4EFE4" : "#29251E", muted: isDark ? "#D0C7B8" : "#625B50", mutedDark: isDark ? "#B8B0A0" : "#70685D", danger: isDark ? "#E69A91" : "#B42318", };
 
     const surahNumber = id?.startsWith("u") ? Number(id.slice(1)) : null;
     const isNumberUrl = surahNumber !== null && Number.isInteger(surahNumber) && surahNumber >= 1 && surahNumber <= 114;
@@ -182,7 +171,6 @@ function SurahPage() {
     const showBismillah = surah?.number !== 9 && bismillah?.is_ayah === false && Boolean(bismillah?.text);
     const showTranslation = Boolean(options.translation) && options.showTranslation !== false;
 
-    // Add or remove an ayah bookmark
     const handleToggleBookmark = (item: Ayah) => {
         if (!currentSurahId || !surah) return;
 
