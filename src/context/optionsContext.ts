@@ -1,4 +1,4 @@
-import { createLocalStorageContext } from "@yakad/lib";
+import { createLocalStorageContext } from "./localStorageContext";
 
 export interface BookmarkItem {
     ayahId: string;
